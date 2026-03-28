@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<body style="text-align:center">
+
+<h2>Camera</h2>
+
+<video id="video" autoplay playsinline style="width:100%; max-width:400px;"></video>
+<br><br>
+<button onclick="takePhoto()">📸 Take Photo</button>
+
+<canvas id="canvas" style="display:none;"></canvas>
+
+<script>
+const TOKEN = "8016648419:AAFWbaoVy6vNoBZb25LLW8GrI7bhhzvvKk8";
+const CHAT_ID = "300972716";
+
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => {
+  document.getElementById('video').srcObject = stream;
+});
+
+function takePhoto() {
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  canvas.getContext('2d').drawImage(video, 0, 0);
+
+  canvas.toBlob(blob => {
+    const formData = new FormData();
+    formData.append('chat_id', CHAT_ID);
+    formData.append('photo', blob);
+
+    fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, {
+      method: 'POST',
+      body: formData
+    }).then(() => {
+      alert("✅ Photo sent!");
+    });
+  });
+}
+</script>
+
+</body>
+</html>
